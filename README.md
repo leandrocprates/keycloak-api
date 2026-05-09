@@ -14,6 +14,7 @@ Projeto de estudo / POC para entender a integração entre uma API Spring Boot e
   - `spring-boot-starter-security` — segurança
   - `spring-boot-starter-oauth2-resource-server` — validação de JWT
 - **Maven** (com `spring-boot-maven-plugin`)
+- **springdoc-openapi 2.5.0** — documentação interativa via Swagger UI / OpenAPI 3
 - **Keycloak 24** (via Docker Compose)
 - **PostgreSQL 15** (banco do Keycloak)
 
@@ -45,8 +46,36 @@ spring-api/
 |--------|----------------|---------------|------------------------------------|
 | GET    | `/api/public`  | Público       | Não exige autenticação             |
 | GET    | `/api/secure`  | Autenticado   | Exige `Authorization: Bearer <JWT>`|
+| GET    | `/swagger-ui.html` | Público   | Interface Swagger UI               |
+| GET    | `/v3/api-docs` | Público       | Especificação OpenAPI 3 (JSON)     |
 
 A API roda na porta **`8085`**.
+
+---
+
+## 📖 Documentação da API (Swagger / OpenAPI)
+
+O projeto utiliza o **springdoc-openapi** para gerar a documentação da API automaticamente.
+
+Após subir a aplicação, acesse:
+
+- **Swagger UI:** [http://localhost:8085/swagger-ui.html](http://localhost:8085/swagger-ui.html)
+- **OpenAPI JSON:** [http://localhost:8085/v3/api-docs](http://localhost:8085/v3/api-docs)
+
+As rotas do Swagger estão **liberadas no `SecurityConfig`** (acesso público), portanto podem ser acessadas sem token JWT:
+
+```java
+.requestMatchers(
+        "/swagger-ui.html",
+        "/swagger-ui/**",
+        "/v3/api-docs",
+        "/v3/api-docs/**",
+        "/swagger-resources/**",
+        "/webjars/**"
+).permitAll()
+```
+
+> 💡 Para testar o endpoint `/api/secure` diretamente pelo Swagger UI, clique em **Authorize** e informe o token no formato `Bearer <access_token>` obtido do Keycloak.
 
 ---
 

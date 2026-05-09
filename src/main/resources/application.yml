@@ -7,3 +7,10 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8080/realms/meurealm
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
