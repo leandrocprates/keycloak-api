@@ -178,11 +178,69 @@ spring:
 
 ---
 
+## Testes Automatizados
+
+Os testes cobrem os dois endpoints da API, incluindo os cenários de autenticação via JWT, sem depender de um Keycloak em execução.
+
+### Estratégia
+
+- `@WebMvcTest` — sobe apenas a camada web (sem contexto completo), tornando os testes rápidos.
+- `@Import(SecurityConfig.class)` — inclui a configuração real de segurança nos testes.
+- `@MockBean JwtDecoder` — substitui o bean de decodificação JWT por um mock, evitando que o Spring tente contatar o Keycloak para buscar as chaves JWKS.
+- `SecurityMockMvcRequestPostProcessors.jwt()` — injeta diretamente um `JwtAuthenticationToken` válido no `SecurityContext`, simulando um usuário autenticado sem precisar gerar um JWT real.
+
+### Casos de teste
+
+| Teste | Endpoint | Token | HTTP esperado |
+|-------|----------|-------|---------------|
+| `publicEndpoint_semToken_retorna200` | `GET /api/public` | Nenhum | 200 OK |
+| `secureEndpoint_semToken_retorna401` | `GET /api/secure` | Nenhum | 401 Unauthorized |
+| `secureEndpoint_comJwtValido_retorna200` | `GET /api/secure` | JWT mockado (padrão) | 200 OK |
+| `secureEndpoint_comJwtComClaims_retorna200` | `GET /api/secure` | JWT mockado com `sub`, `iss`, `email` | 200 OK |
+
+### Arquivo de teste
+
+```
+src/test/java/com/example/demo/controller/TestControllerTest.java
+```
+
+### Como executar
+
+```bash
+mvn test
+```
+
+Saída esperada:
+
+```
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+### Dependências de teste adicionadas ao `pom.xml`
+
+```xml
+<!-- JUnit 5, MockMvc, AssertJ -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-test</artifactId>
+  <scope>test</scope>
+</dependency>
+
+<!-- SecurityMockMvcRequestPostProcessors.jwt() -->
+<dependency>
+  <groupId>org.springframework.security</groupId>
+  <artifactId>spring-security-test</artifactId>
+  <scope>test</scope>
+</dependency>
+```
+
+---
+
 ## Próximos passos / ideias
 
 - [ ] Autorização baseada em **roles/scopes** do JWT
 - [ ] Configuração de **CORS**
-- [ ] **Testes de integração** com `MockMvc` + JWT mockado
 - [ ] Dockerizar a própria API (Dockerfile + serviço no `docker-compose.yml`)
 - [ ] Tratamento global de erros (`@RestControllerAdvice`)
 
