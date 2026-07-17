@@ -23,15 +23,31 @@ services:
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: password
+      KC_HTTPS_CERTIFICATE_FILE: /etc/x509/https/cert.pem
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /etc/x509/https/key.pem
     ports:
       - "8080:8080"
+      - "8443:8443"
+    volumes:
+      - ./certs/cert.pem:/etc/x509/https/cert.pem
+      - ./certs/key.pem:/etc/x509/https/key.pem
     depends_on:
       - postgres
 
- # spring-api:
- #   build: ./spring-api
- #   container_name: spring-api
- #   ports:
- #     - "8081:8081"
- #   depends_on:
- #     - keycloak
+
+
+#Instrucoes pra usar no EC2 AWS com certificado auto assinado
+# 1. Crie a pasta de certificados
+   #mkdir -p certs
+   #cd certs
+#2. Gere o certificado auto-assinado
+  #openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes -subj "/CN=seu-ip-ec2"
+
+#3. Suba o Docker
+  #docker-compose up -d
+
+#4. Acesse
+  #https://seu-ip-ec2:8443
+
+
+

@@ -6,7 +6,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/realms/meurealm
+          issuer-uri: http://localhost:8080/realms/automovel
 
 springdoc:
   api-docs:
